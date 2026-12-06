@@ -1,0 +1,13 @@
+Project Name: Lumina Smart Bookstore
+Team Name: Group H
+Course: CSC 32200 - Software Engineering
+Institution: The City College of New York (CCNY)
+
+Team Members:
+1. Md Yeasin Arafat
+2. Andony Ariza
+3. Yeasin Arafat Riyad
+4. Juan Samuel Genao Marte
+5. Sheikh Tanvir Hossain
+
+Total Team Members: 5
