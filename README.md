@@ -24,11 +24,11 @@ Do not commit customer databases, face profiles, private data or virtual environ
 
 | Owner | Files |
 |---|---|
-| Person 1 — Authentication | authentication.py, face_auth.py |
-| Person 2 — Catalog | catalog.py, image_search.py, reading_journey.py |
-| Person 3 — Chatbot | chatbot.py, chatbot_ui.py, public/ |
-| Person 4 — Transactions | transactions.py |
-| Person 5 — Administration and reviews | administration.py, reviews.py |
+| Md Yeasin Arafat — Authentication | authentication.py, face_auth.py |
+| Yeasin Arafat Riyad | catalog.py, image_search.py, reading_journey.py |
+| Andony Ariza — Chatbot | chatbot.py, chatbot_ui.py, public/ |
+| Juan Samuel Genao Marte — Transactions | transactions.py |
+| Sheikh Tanvir Hossain — Administration and reviews | administration.py, reviews.py |
 | Shared | app.py, ui_common.py, database.py, requirements.txt |
 
 The database API, schema and business logic remain in database.py for compatibility. Coordinate edits to that file. The 60 original GUI methods were moved without changing their syntax trees. The original chatbot, database and biometric implementations are unchanged. The original and modular versions both pass 52 of 56 existing tests; the same four chatbot tests fail. GUI smoke tests were run with a virtual display; live camera and Ollama verification remain pending.
