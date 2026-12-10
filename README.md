@@ -24,8 +24,8 @@ Do not commit customer databases, face profiles, private data or virtual environ
 
 | Owner | Files |
 |---|---|
-| Md Yeasin Arafat — Authentication | authentication.py, face_auth.py |
-| Yeasin Arafat Riyad | catalog.py, image_search.py, reading_journey.py |
+| Md Yeasin Arafat — Authentication | authentication.py, face_auth.py,reading_journey.py |
+| Yeasin Arafat Riyad | catalog.py, image_search.py |
 | Andony Ariza — Chatbot | chatbot.py, chatbot_ui.py, public/ |
 | Juan Samuel Genao Marte — Transactions | transactions.py |
 | Sheikh Tanvir Hossain — Administration and reviews | administration.py, reviews.py |
