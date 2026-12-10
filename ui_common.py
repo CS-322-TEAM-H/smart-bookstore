@@ -1,8 +1,7 @@
 from __future__ import annotations
-from datetime import date
+from datetime import datetime, timezone
 from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 from pathlib import Path
-
 BASE_DIR = Path(__file__).resolve().parent
 FACE_DIR = BASE_DIR / "data" / "faces"
 BG = "#f2f2f2"
@@ -15,12 +14,29 @@ TEAL = "#00a5b5"
 DARK = "#555d64"
 
 
+def local_timestamp(value):
+    """Convert a stored UTC timestamp to the computer's local time."""
+    dt = datetime.fromisoformat(str(value))
+    if dt.tzinfo is None:
+        dt = dt.replace(tzinfo=timezone.utc)
+    return dt.astimezone()
+
+
 def review_date(value):
     try:
-        d = date.fromisoformat(str(value)[:10])
+        d = local_timestamp(value)
         return f"{d:%b} {d.day}, {d.year}"
-    except (ValueError, TypeError):
+    except (ValueError, TypeError, OverflowError, OSError):
         return str(value or "")[:10]
+
+
+def purchase_date(value):
+    try:
+        d = local_timestamp(value)
+        return f"{d:%b} {d.day}, {d.year}, {d:%I:%M %p}"
+    except (ValueError, TypeError, OverflowError, OSError):
+        return str(value or "")[:16].replace("T", " ")
+
 
 def to_cents(value):
     try:

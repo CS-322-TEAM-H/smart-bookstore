@@ -9,7 +9,7 @@ import database as db
 import image_search
 import chatbot
 from face_auth import FaceAuthError, enroll, verify
-from ui_common import BASE_DIR, FACE_DIR, BG, WHITE, TEXT, MUTED, BLUE, GREEN, TEAL, DARK, review_date, to_cents
+from ui_common import BASE_DIR, FACE_DIR, BG, WHITE, TEXT, MUTED, BLUE, GREEN, TEAL, DARK, review_date, purchase_date, to_cents
 
 class TransactionsMixin:
     def _buy(self, book_id):
@@ -55,7 +55,7 @@ class TransactionsMixin:
         self.label(self.body, "Purchase History", 13, True, fg=DARK).pack(pady=(18, 10))
         rows = db.purchase_history(user["id"])
         history = ttk.Treeview(self.body, columns=("date", "title", "price", "fine"), show="headings", height=8, style="Lumina.Treeview")
-        for col, display, wid in [("date","Date",190),("title","Book",310),("price","Paid",90),("fine","Fine",90)]:
+        for col, display, wid in [("date","Date",220),("title","Book",310),("price","Paid",90),("fine","Fine",90)]:
             history.heading(col, text=display)
             history.column(col, width=wid)
         # Each purchase row retains its book ID, so the button works even
@@ -63,7 +63,7 @@ class TransactionsMixin:
         purchase_book_ids = {}
         for item in rows:
             row_id = history.insert("", "end", values=(
-                item["purchased_at"][:16].replace("T", " "),
+                purchase_date(item["purchased_at"]),
                 item["title"], db.money(item["paid_cents"]), db.money(item["fine_cents"]),
             ))
             purchase_book_ids[row_id] = item["book_id"]

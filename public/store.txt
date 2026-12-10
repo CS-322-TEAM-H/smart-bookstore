@@ -1,0 +1,10 @@
+Lumina Smart Bookstore is a classroom demonstration application with a local book catalog.
+Visitors may browse the catalog and write book reviews. Registered customers use face login,
+can purchase books with simulated wallet funds, and can view their account history.
+Customers who make more than three purchases or pay over $200 total become VIP customers.
+VIP customers receive a ten percent purchase discount. A purchase made with insufficient
+funds in this prototype incurs a one-dollar fine and may suspend the account.
+The super-user can add books, add or remove taboo words, inspect book order lists, and
+reopen suspended accounts. Review comments with one to three taboo-word occurrences are
+masked; comments with four or more taboo-word occurrences are blocked and create a warning.
+This information describes the Lumina demo rules, not real store policies.

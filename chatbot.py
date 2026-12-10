@@ -7,6 +7,7 @@ keyword-retrieval RAG prototype, not a vector database implementation.
 from __future__ import annotations
 
 import json
+from datetime import datetime, timedelta, timezone
 import re
 from pathlib import Path
 from urllib.error import HTTPError, URLError
@@ -412,12 +413,13 @@ def _account_answer(question, user):
 
 def _document_or_general(question):
     q = " ".join(re.findall(r"[a-z0-9]+", question.lower()))
-    team = bool(re.search(r"\b(?:team|group h|developers|project members)\b", q))
-    store = bool(re.search(r"\b(?:bookstore|our store|lumina|our project)\b", q))
-    if team and re.search(r"\b(?:members|names|who|developed|created|group)\b", q):
+    store = bool(re.search(r"\b(?:bookstore|our store|lumina|our project|this project|this application|this system|this app)\b", q))
+    creation = bool(re.search(r"\b(?:developed|created|built|designed|made|founded|developers?|creators?|founders?)\b", q))
+    team = bool(re.search(r"\b(?:team|group h|project members)\b", q))
+    if (store and creation) or (team and re.search(r"\b(?:members|names|who|developed|created|group|team)\b", q)):
         path = DOCS_DIR / "team.txt"
         body = path.read_text(encoding="utf-8").strip() if path.is_file() else ""
-        return {"label":"[RAG - local documents]", "answer": _call_ollama("Answer only from this public team document. If individual names are absent, explicitly say they are not listed. Never invent names. Document:\n" + body + "\nQuestion: " + json.dumps(question)) if body else "The public team document is missing."}
+        return {"label": "[RAG - local documents]", "answer": body or "The public team document is missing."}
     if store and re.search(r"\b(?:name|called)\b", q):
         path = DOCS_DIR / "store.txt"
         if path.is_file() and "Lumina Smart Bookstore" in path.read_text(encoding="utf-8"):
@@ -433,6 +435,53 @@ def _general_answer(question):
     return {"label":"[LLM - Ollama local model]", "answer":_call_ollama("Give a concise general knowledge answer. Do not claim access to private records or specific bookstore data. Question: " + json.dumps(question))}
 
 
+def _sales_period(question):
+    q = question.lower().replace("’", "'").replace("'", "")
+    if re.search(r"\b(?:today|todays)\b", q): return 'today'
+    if re.search(r"\b(?:yesterday|yesterdays)\b", q): return 'yesterday'
+    for period in ('week', 'month', 'year'):
+        for prefix in ('this', 'last'):
+            if re.search(r"\b" + prefix + ' ' + period + r"\b", q):
+                return prefix + ' ' + period
+    return None
+
+
+def _period_sales_answer(question, period):
+    today = datetime.now().date()
+    if period in ('today', 'yesterday'):
+        start = today - timedelta(days=int(period == 'yesterday'))
+        end = start + timedelta(days=1)
+    elif period.endswith('week'):
+        start = today - timedelta(days=today.weekday())
+        if period.startswith('last'): start -= timedelta(days=7)
+        end = start + timedelta(days=7)
+    elif period.endswith('month'):
+        start = today.replace(day=1)
+        if period.startswith('last'): start = (start - timedelta(days=1)).replace(day=1)
+        end = (start.replace(day=28) + timedelta(days=4)).replace(day=1)
+    elif period.endswith('year'):
+        start = today.replace(month=1, day=1, year=today.year-int(period.startswith('last')))
+        end = start.replace(year=start.year+1)
+    else:
+        start = end = None
+    where = ''
+    params = ()
+    if start is not None:
+        # Convert each local midnight independently for daylight saving changes.
+        params = tuple(datetime.combine(d, datetime.min.time()).astimezone(timezone.utc).isoformat() for d in (start, end))
+        where = ' WHERE julianday(p.purchased_at)>=julianday(?) AND julianday(p.purchased_at)<julianday(?)'
+    with db.connection() as con:
+        rows = con.execute('SELECT b.title, COUNT(*) AS n, SUM(p.paid_cents) AS charges, SUM(p.fine_cents) AS fines FROM purchases p JOIN books b ON b.id=p.book_id' + where + ' GROUP BY b.id ORDER BY n DESC, b.title', params).fetchall()
+    count = sum(r['n'] for r in rows)
+    lines = [f'SALES REPORT — {(period or "all time").upper()}']
+    if start is not None: lines.append(f'Local dates: {start} to {end-timedelta(days=1)}')
+    lines += [f'Books sold: {count}', 'Recorded book charges: '+db.money(sum(r['charges'] for r in rows)), 'Assessed fines: '+db.money(sum(r['fines'] for r in rows))]
+    if rows:
+        lines += ['', 'Sales by title:'] + [f"{r['title']}: {r['n']} sold | {db.money(r['charges'])}" for r in rows]
+    else: lines.append('No purchases recorded for this period.')
+    return {'label':'[RAG - superuser sales data]', 'answer':'\n'.join(lines)}
+
+
 def answer(question: str, user_id: int | None = None) -> dict[str, str]:
     question = question.strip()
     if not question or len(question)>600:
@@ -442,6 +491,18 @@ def answer(question: str, user_id: int | None = None) -> dict[str, str]:
     personal = _account_answer(question, user)
     if personal is not None:
         return personal
+    period = _sales_period(question)
+    sales_request = bool(re.search(r"\b(?:sales?|sold|revenue|sell|earnings|fines)\b", question, re.I))
+    # Preserve personal-account and public discount questions, but never send
+    # explicit store sales requests to the general model.
+    promotion = bool(re.search(r"\b(?:on sale|sale price|discount|promotion|deals?)\b", question, re.I))
+    if sales_request and not promotion and (period or re.search(r"\b(?:sales?|sold|sell)\b", question, re.I)):
+        if not admin:
+            return {'label':'[Access control]', 'answer':'This information requires a signed-in super-user.'}
+        if period:
+            return _period_sales_answer(question, period)
+        if not (_sales_count_intent(question) or SALES_STATS.search(question) or FINANCIAL.search(question)):
+            return _period_sales_answer(question, None)
     sales_count_intent = _sales_count_intent(question)
     if sales_count_intent:
         return _sales_count_answer(sales_count_intent, admin)

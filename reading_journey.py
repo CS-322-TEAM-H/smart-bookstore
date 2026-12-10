@@ -9,7 +9,7 @@ import database as db
 import image_search
 import chatbot
 from face_auth import FaceAuthError, enroll, verify
-from ui_common import BASE_DIR, FACE_DIR, BG, WHITE, TEXT, MUTED, BLUE, GREEN, TEAL, DARK, review_date, to_cents
+from ui_common import BASE_DIR, FACE_DIR, BG, WHITE, TEXT, MUTED, BLUE, GREEN, TEAL, DARK, review_date, purchase_date, to_cents
 
 class ReadingJourneyMixin:
     def _add_to_journey(self, book_id):
@@ -71,7 +71,7 @@ class ReadingJourneyMixin:
             completed_at = item["completed_at"]
             tree.insert("", "end", iid=str(item["book_id"]), values=(
                 item["title"], item["status"], f"{item['progress_percent']}%",
-                completed_at[:10] if completed_at else "—",
+                review_date(completed_at) if completed_at else "—",
             ))
         tree.pack(side="left", fill="both", expand=True)
         scroll = ttk.Scrollbar(table_frame, orient="vertical", command=tree.yview)

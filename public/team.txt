@@ -1,0 +1,16 @@
+Project Name: Lumina Smart Bookstore
+Team Name: Group H
+Course: CSC 32200 - Software Engineering
+Institution: The City College of New York (CCNY)
+
+Team Members:
+1. Md Yeasin Arafat
+2. Andony Ariza
+3. Yeasin Arafat Riyad
+4. Juan Samuel Genao Marte
+5. Sheikh Tanvir Hossain
+
+Total Team Members: 5
+
+Project Description:
+Lumina Smart Bookstore is an intelligent bookstore management system developed by Group H. The system supports book browsing, purchasing, personalized recommendations, biometric authentication, customer reviews, inventory management, VIP membership, and an AI chatbot using RAG and a local large language model.
