@@ -1,0 +1,1 @@
+Place your existing trusted model files here: `yolov8n-face.pt` (single-class face detector) and `face_recognition_sface_2021dec.onnx` (OpenCV SFace). The original model binaries were not available in the supplied archives. Do not use arbitrary untrusted PyTorch checkpoints.

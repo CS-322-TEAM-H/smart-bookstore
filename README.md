@@ -24,13 +24,13 @@ Do not commit customer databases, face profiles, private data or virtual environ
 
 | Owner | Files |
 |---|---|
-| Md Yeasin Arafat — Authentication | authentication.py, face_auth.py |
-| Yeasin Arafat Riyad | catalog.py, image_search.py, reading_journey.py |
+| Md Yeasin Arafat — Authentication | authentication.py, face_auth.py,reading_journey.py |
+| Yeasin Arafat Riyad | catalog.py, image_search.py |
 | Andony Ariza — Chatbot | chatbot.py, chatbot_ui.py, public/ |
 | Juan Samuel Genao Marte — Transactions | transactions.py |
 | Sheikh Tanvir Hossain — Administration and reviews | administration.py, reviews.py |
 | Shared | app.py, ui_common.py, database.py, requirements.txt |
 
-The database API, schema and business logic remain in database.py for compatibility. Coordinate edits to that file. The 60 original GUI methods were moved without changing their syntax trees. The original chatbot, database and biometric implementations are unchanged. The original and modular versions both pass 52 of 56 existing tests; the same four chatbot tests fail. GUI smoke tests were run with a virtual display; live camera and Ollama verification remain pending.
+The database API, schema and business logic remain in database.py for compatibility. Coordinate edits to that file. All 60 GUI methods match the latest supplied working source by syntax-tree comparison. The latest chatbot, database and biometric source are preserved. Automated tests: 52 of 56 passed; four legacy chatbot tests fail because they expect older response wording or an inference call. Live camera, Ollama and interactive GUI verification remain pending.
 
 Use the modular version as a shared baseline, then create individual branches and merge genuine changes through pull requests. Do not overwrite the original working folder until local testing succeeds.
